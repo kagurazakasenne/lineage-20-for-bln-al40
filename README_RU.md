@@ -316,15 +316,17 @@ patch -p1 -d system/vold < <этот-репозиторий>/patches/android_sys
 patch -p1 -d vendor/apn < <этот-репозиторий>/patches/vendor_apn_cn_ctnet.patch
 
 source build/envsetup.sh
-lunch lineage_bln-eng
+lunch lineage_bln-userdebug   # проверенный на телефоне вариант сборки; не меняйте его после патчинга staging
 mka bacon -j4
 
 python3 <этот-репозиторий>/tools/extract_perfgenius.py /путь/к/stock_vendor.img /tmp/pf1
 python3 <этот-репозиторий>/tools/apply_staging_patches.py \
     --product-out out/target/product/bln \
     --stock-libs-dir /tmp/pf1
+# Внимание: не меняйте вариант lunch здесь — смена userdebug <-> eng запускает installclean и стирает staging-патчи
 make snod vnod -j4
 
+# В Release-архиве используются проверенные на телефоне образы kernel/ramdisk; ниже — стандартные параметры для самосборки
 python3 <этот-репозиторий>/tools/package_flash_zip.py \
     --product-out out/target/product/bln \
     --kernel-img out/target/product/bln/boot.img \

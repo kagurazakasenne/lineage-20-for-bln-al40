@@ -1,7 +1,6 @@
 __pycache__/
 *.py[cod]
 *.o
-*.ko
 *.img
 *.img.gz
 *.zip

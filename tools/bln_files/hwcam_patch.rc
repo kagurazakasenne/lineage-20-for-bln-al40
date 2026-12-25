@@ -1,0 +1,4 @@
+# hwcam patch: force non-binderized hwcam + patch v4l2 ioctl_ops
+on post-fs-data
+    insmod /vendor/lib/modules/hwcam_patch.ko
+    start CameraDaemon

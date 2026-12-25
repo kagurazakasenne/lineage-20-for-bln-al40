@@ -318,15 +318,17 @@ patch -p1 -d system/vold < <repo>/patches/android_system_vold_rc.patch
 patch -p1 -d vendor/apn < <repo>/patches/vendor_apn_cn_ctnet.patch
 
 source build/envsetup.sh
-lunch lineage_bln-eng
+lunch lineage_bln-userdebug   # matches the verified build; do not switch variants after staging patching
 mka bacon -j4
 
 python3 <repo>/tools/extract_perfgenius.py /path/to/stock_vendor.img /tmp/pf1
 python3 <repo>/tools/apply_staging_patches.py \
     --product-out out/target/product/bln \
     --stock-libs-dir /tmp/pf1
+# Warning: keep the same lunch variant here; switching userdebug <-> eng triggers installclean and wipes staging patches
 make snod vnod -j4
 
+# Release zip uses phone-verified kernel/ramdisk partition images; self-builders can use the defaults below
 python3 <repo>/tools/package_flash_zip.py \
     --product-out out/target/product/bln \
     --kernel-img out/target/product/bln/boot.img \

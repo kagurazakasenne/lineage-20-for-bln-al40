@@ -383,14 +383,15 @@ patch -p1 -d system/vold < <本仓库>/patches/android_system_vold_rc.patch
 patch -p1 -d vendor/apn < <本仓库>/patches/vendor_apn_cn_ctnet.patch
 ```
 
-> 关于 `vendor/lineage` 等环境：编译前请保证 `breakfast bln` / `lunch lineage_bln-eng` 能找到设备。
+> 关于 `vendor/lineage` 等环境：编译前请保证 `breakfast bln` / `lunch lineage_bln-userdebug` 能找到设备。
+> 本机验证过的编译变体是 **`userdebug`**（`breakfast bln` 默认就是它）。
 > 上面 `device/huawei/bln` 直接覆盖时，`BoardConfig.mk` 与 `device.mk` 已含 设备树 diff 的全部内容，所以**不用再单独打 `device_huawei_bln.patch`**（重复打会失败，内容已合并）。
 
 然后编译、打 staging 补丁、生成镜像、做成卡刷 zip：
 
 ```bash
 source build/envsetup.sh
-breakfast bln            # 或 lunch lineage_bln-eng
+lunch lineage_bln-userdebug   # 与真机验证版本一致；breakfast bln 默认也是 userdebug
 mka bacon -j4            # 第一次全量编译时间较长（数小时，取决于机器）
 # 若中途因 cts 模块缺失报错，设备树已加 BUILD_BROKEN_MISSING_REQUIRED_MODULES := true 与 cts_stub
 
@@ -403,9 +404,11 @@ python3 <本仓库>/tools/apply_staging_patches.py \
     --stock-libs-dir /tmp/pf1
 
 # 只重新打包镜像（不重编模块，保留我们改过的 staging）
+# 注意：打完补丁后不要改变 lunch 变体（如 userdebug 换成 eng），否则 make 会触发 installclean 清空 staging 补丁
 make snod vnod -j4
 
-# 做成 TWRP 卡刷 zip（默认用刚编译出的 boot.img/boot_ramdisk.img；也可用指定的 kernel/ramdisk 分区镜像）
+# 做成 TWRP 卡刷 zip（默认用刚编译出的 boot.img/boot_ramdisk.img）
+# 注：Release 官方 zip 的 kernel/ramdisk 分区用的是真机实测验证过的两个分区原始镜像，开发者全量自编译可直接用下面默认参数
 python3 <本仓库>/tools/package_flash_zip.py \
     --product-out out/target/product/bln \
     --kernel-img out/target/product/bln/boot.img \
