@@ -150,7 +150,7 @@
 
 ### 5.1 刷机包里有什么
 
-文件名类似：`LineageOS-20.0-20261225-UNOFFICIAL-bln-al40-flashable.zip`，Release 页面同时提供同名 `.sha256` 校验文件。
+文件名类似：`LineageOS-20.0-20261225-UNOFFICIAL-bln-al40-flashable.zip`，Release 页面同时提供 `.zip.sha256` 校验文件。
 
 zip 里面只有：
 

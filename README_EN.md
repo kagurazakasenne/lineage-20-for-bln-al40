@@ -132,7 +132,7 @@ Not systematically tested: Wi-Fi hotspot / USB tethering, Bluetooth audio (Bluet
 
 ### 5.1 What is inside the zip
 
-`LineageOS-20.0-20261225-UNOFFICIAL-bln-al40-flashable.zip` (+ `.sha256` on the Releases page) contains:
+`LineageOS-20.0-20261225-UNOFFICIAL-bln-al40-flashable.zip` (+ `.zip.sha256` on the Releases page) contains:
 
 - `images/kernel.img.gz` → written to partition **`kernel`**
 - `images/ramdisk.img.gz` → written to partition **`ramdisk`**
