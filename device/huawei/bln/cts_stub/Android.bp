@@ -1,0 +1,138 @@
+// 本机构建不需要 CTS/MTS 测试工程（cts 仓库体积过大，未同步）。
+// 下面仅保留 soong 明确报过 undefined 的模块，避免与树内已有定义冲突。
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+java_defaults {
+    name: "cts_error_prone_rules",
+    errorprone: {
+        javacflags: [
+            "-Xep:ArrayToString:ERROR",
+            "-Xep:EqualsIncompatibleType:ERROR",
+            "-Xep:FormatString:ERROR",
+            "-Xep:JUnit4ClassUsedInJUnit3:ERROR",
+            "-Xep:JUnitAmbiguousTestClass:ERROR",
+            "-Xep:MissingFail:ERROR",
+            "-Xep:MissingOverride:ERROR",
+            "-Xep:ReferenceEquality:ERROR",
+            "-Xep:RemoveUnusedImports:ERROR",
+            "-Xep:ReturnValueIgnored:ERROR",
+            "-Xep:SelfEquals:ERROR",
+            "-Xep:SizeGreaterThanOrEqualsZero:ERROR",
+            "-Xep:TryFailThrowable:ERROR",
+        ],
+    },
+}
+
+java_defaults {
+    name: "cts_error_prone_rules_tests",
+    errorprone: {
+        javacflags: [
+            "-Xep:ArrayToString:ERROR",
+            "-Xep:CollectionIncompatibleType:ERROR",
+            "-Xep:EqualsIncompatibleType:ERROR",
+            "-Xep:EqualsNaN:ERROR",
+            "-Xep:FormatString:ERROR",
+            "-Xep:IdentityBinaryExpression:ERROR",
+            "-Xep:JUnit3TestNotRun:ERROR",
+            "-Xep:JUnit4ClassUsedInJUnit3:ERROR",
+            "-Xep:JUnitAmbiguousTestClass:ERROR",
+            "-Xep:MissingFail:ERROR",
+            "-Xep:SizeGreaterThanOrEqualsZero:ERROR",
+            "-Xep:TryFailThrowable:ERROR",
+        ],
+    },
+}
+
+java_defaults {
+    name: "cts_support_defaults",
+    defaults: ["cts_error_prone_rules_tests"],
+    dex_preopt: {
+        enabled: false,
+    },
+    optimize: {
+        enabled: false,
+    },
+}
+
+java_defaults {
+    name: "cts_defaults",
+    defaults: ["cts_support_defaults"],
+    target: {
+        android: {
+            static_libs: ["platform-test-annotations"],
+        },
+    },
+}
+
+java_defaults {
+    name: "mts-target-sdk-version-current",
+    target_sdk_version: "10000",
+}
+
+java_library_host {
+    name: "cts-host-utils",
+    srcs: ["src/**/*.java"],
+}
+
+java_library_host {
+    name: "cts-install-lib-host",
+    srcs: ["src/**/*.java"],
+}
+
+java_library_host {
+    name: "cts-shim-host-lib",
+    srcs: ["src/**/*.java"],
+}
+
+java_library_host {
+    name: "cts-tradefed",
+    srcs: ["src/**/*.java"],
+}
+
+// jsonlib：由 android.util 的 JSON 类改名而来（与 AOSP 的 com.android.json.stream 等价）
+java_library_host {
+    name: "jsonlib",
+    srcs: ["json/**/*.java"],
+}
+
+// libnativehelper 的 mts 测试需要一个静态 JNI 库
+cc_library_static {
+    name: "libnativetesthelper_jni",
+    host_supported: true,
+    srcs: ["stub.c"],
+    stl: "none",
+    system_shared_libs: [],
+}
+
+// cts 签名证书模块（上游在 cts 仓库），复用 AOSP testkey
+android_app_certificate {
+    name: "cts-keyset-test-b",
+    certificate: "testkey",
+}
+
+java_library_host {
+    name: "cts-tradefed-harness",
+    srcs: ["src/**/*.java"],
+}
+
+java_library_host {
+    name: "cts-statsd-atom-host-test-utils",
+    srcs: ["src/**/*.java"],
+}
+
+// 树内测试模块 required 的 cts 辅助 APK（cts 仓库未同步）
+android_app {
+    name: "com.android.cts.helpers.aosp",
+    manifest: "manifest/AndroidManifest.xml",
+    sdk_version: "current",
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+android_app {
+    name: "CtsAppThatRequestsLocationPermission29",
+    manifest: "manifest/AndroidManifest.xml",
+    sdk_version: "current",
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}

@@ -1,0 +1,70 @@
+--- a/device/huawei/hi6250-8-common/BoardConfigCommon.mk
++++ b/device/huawei/hi6250-8-common/BoardConfigCommon.mk
+@@ -49,7 +49,6 @@
+ BOARD_KERNEL_PAGESIZE := 2048
+ BOARD_KERNEL_CMDLINE := loglevel=4 coherent_pool=512K page_tracker=on slub_min_objects=12 unmovable_isolate1=2:192M,3:224M,4:256M printktimer=0xfff0a000,0x534,0x538
+ BOARD_KERNEL_CMDLINE += androidboot.init_fatal_reboot_target=recovery
+-BOARD_KERNEL_CMDLINE += androidboot.super_partition=system
+ 
+ BOARD_KERNEL_TAGS_OFFSET := 0x07e00000
+ BOARD_RAMDISK_OFFSET := 0x08000000
+--- a/device/huawei/hi6250-8-common/common.mk
++++ b/device/huawei/hi6250-8-common/common.mk
+@@ -108,7 +108,8 @@
+ 
+ # Camera
+ PRODUCT_PACKAGES += \
+-    android.hardware.camera.provider@2.4-impl
++    android.hardware.camera.provider@2.4-impl \
++    android.hardware.camera.provider@2.4-service_64
+ 
+ PRODUCT_PACKAGES += \
+     vendor.huawei.hardware.camera.cfgsvr@1.0.vendor \
+@@ -246,7 +247,7 @@
+     $(LOCAL_PATH)/nfc/libnfc-nci.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-nci.conf
+ 
+ # Partitions
+-PRODUCT_USE_DYNAMIC_PARTITIONS := true
++PRODUCT_USE_DYNAMIC_PARTITIONS := false
+ 
+ # Power
+ PRODUCT_PACKAGES += \
+--- a/device/huawei/hi6250-8-common/rootdir/etc/fstab.hi6250
++++ b/device/huawei/hi6250-8-common/rootdir/etc/fstab.hi6250
+@@ -2,20 +2,20 @@
+ #<src>                                                  <mnt_point>         <type>    <mnt_flags and options>                       <fs_mgr_flags>
+ # The filesystem that contains the filesystem checker binary (typically /system) cannot
+ # specify MF_CHECK, and must come before any filesystems that do specify MF_CHECK
+-system                                         /system    ext4    ro,barrier=1,discard    wait,logical,first_stage_mount
+-vendor                                         /vendor    ext4    ro,barrier=1,discard    wait,logical,first_stage_mount
+-odm                                            /odm       ext4    ro,barrier=1,discard    wait,logical,first_stage_mount
++/dev/block/platform/hi_mci.0/by-name/system    /system    ext4    ro,barrier=1,discard    wait,first_stage_mount
++/dev/block/platform/hi_mci.0/by-name/vendor    /vendor    ext4    ro,barrier=1,discard    wait,first_stage_mount
++/dev/block/platform/hi_mci.0/by-name/odm       /odm       ext4    ro,barrier=1,discard    wait,first_stage_mount
++/dev/block/platform/hi_mci.0/by-name/reserved2    /metadata    ext4    noatime,nosuid,nodev,discard    wait,check,formattable
+ 
+ /dev/block/platform/hi_mci.0/by-name/splash2         /splash2                ext4      rw,nosuid,nodev,noatime,data=ordered,context=u:object_r:splashtwo_file:s0 wait,check
+ /devices/hi_mci.1/mmc_host/mmc1/*                       auto                auto      defaults                                      voldmanaged=sdcard:auto,noemulatedsd
+ /devices/platform/hi_mci.1/mmc_host/mmc1/*                       auto                auto      defaults                                      voldmanaged=sdcard:auto,noemulatedsd
+ /devices/hisi-usb-otg/usb1/*                            auto                auto      defaults                                      voldmanaged=usbotg:auto
+-/dev/block/platform/hi_mci.0/by-name/userdata         /data                ext4     nosuid,nodev,noatime,noauto_da_alloc,discard wait,check,latemount
++/dev/block/platform/hi_mci.0/by-name/userdata         /data                ext4     noatime,nosuid,nodev wait,check,latemount
+ /dev/block/platform/hi_mci.0/by-name/cache         /cache                ext4      rw,nosuid,nodev,noatime,data=ordered wait,check
+ /dev/block/platform/hi_mci.0/by-name/secure_storage         /sec_storage                ext4      rw,nosuid,nodev,noatime,discard,auto_da_alloc,mblk_io_submit,data=journal,context=u:object_r:teecd_data_file:s0 wait,check
+ /dev/block/platform/hi_mci.0/by-name/misc       /misc       emmc      defaults        defaults
+ 
+-/dev/block/platform/hi_mci.0/by-name/preavs      /metadata   ext4      noatime,nosuid,nodev,noauto_da_alloc,discard,journal_checksum,data=ordered,errors=panic wait,first_stage_mount,formattable,check
+ 
+ /dev/block/platform/hi_mci.0/by-name/kernel              /boot          emmc    defaults        recoveryonly
+ /dev/block/platform/hi_mci.0/by-name/recovery_ramdisk    /recovery      emmc    defaults        recoveryonly
+--- a/device/huawei/hi6250-8-common/rootdir/etc/init.hi6250.rc
++++ b/device/huawei/hi6250-8-common/rootdir/etc/init.hi6250.rc
+@@ -813,7 +813,7 @@
+     capabilities SYS_BOOT
+     seclabel u:r:charger:s0
+ 
+-service CameraDaemon /vendor/bin/CameraDaemon hi6250 ${ro.vendor.camera.platform_name}
++service CameraDaemon /vendor/bin/CameraDaemon hi6250 BERLIN
+ 	class main
+ 	user media
+ 	group audio camera inet net_bt net_bt_admin net_bw_acct drmrpc mediadrm system

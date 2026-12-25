@@ -1,0 +1,193 @@
+// 自动生成：补齐未同步仓库（cts 等）提供的模块引用
+package { default_applicable_licenses: ["Android-Apache-2.0"], }
+
+java_library {
+    name: "CtsNetTestsNonUpdatableLib",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+cc_library {
+    name: "libcts_jni",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["stub.c"],
+    stl: "none",
+    system_shared_libs: [],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "StagedInstallTestApexV2",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "StagedInstallTestApexV2_WrongSha",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+android_app {
+    name: "TestAppAv1",
+    manifest: "manifest/AndroidManifest.xml",
+    sdk_version: "current",
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+android_app {
+    name: "TestAppACrashingV2",
+    manifest: "manifest/AndroidManifest.xml",
+    sdk_version: "current",
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+android_app {
+    name: "TestAppAv2",
+    manifest: "manifest/AndroidManifest.xml",
+    sdk_version: "current",
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "CompatChangeGatingTestBase",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "compatibility-device-util-axt",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "cts-install-lib",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "ctstestrunner-axt",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "Nene",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "cts-rollback-lib",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "ctstestserver",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "print-test-util-lib",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "cts-wm-util",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "bluetooth-test-util-lib",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "permission-test-util-lib",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "CtsSurfaceValidatorLib",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "cts-install-lib-java",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "nativetesthelper",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "Harrier",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "TestApp",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+java_library {
+    name: "ActivityContext",
+    host_supported: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}

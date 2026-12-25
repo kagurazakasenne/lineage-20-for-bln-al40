@@ -1,0 +1,10 @@
+65e545cbaa11d132e243287b150146bc2a51c45e
+65e545cb drivers: inputhub: Checkout from `Figo_PIE_EMUI9.1.0_opensource` *Fixes issues with the accelerometer sensor
+device/huawei/bln 8e76dff7d83b9d9255aa8110932b5aad50e520e6
+device/huawei/hi6250-8-common ec5951d3ca95f7ac56800d3f82a0a02c1fec63a9
+device/hisi/sepolicy edcc5c4bff3b99ca604d9bc9d937d16cd3678ec9
+hardware/hisi 59d67fdbc3d8ea8ebf63e7aaa204e49a4a956922
+hardware/huawei 5e0bbdbfe86c97054946808481c920c6054cf3b9
+vendor/huawei/bln 74fbce6826f685d5d77904c9e00963516d095497
+frameworks/base 1e98e743ad0498b80e0f4a2b168ad2ad64858da0
+packages/providers/TelephonyProvider 164442e1691f792197490f7f62cd1e6fa4c05da0

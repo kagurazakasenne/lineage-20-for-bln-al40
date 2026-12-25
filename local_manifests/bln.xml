@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remove-project name="LineageOS/android_cts" />
+
+  <project name="hisi-oss/android_device_huawei_bln"
+           path="device/huawei/bln"
+           remote="github" revision="lineage-20" />
+  <project name="hisi-oss/android_device_huawei_hi6250-8-common"
+           path="device/huawei/hi6250-8-common"
+           remote="github" revision="lineage-20" />
+  <project name="hisi-oss/android_kernel_huawei_hi6250-8"
+           path="kernel/huawei/hi6250-8"
+           remote="github" revision="lineage-20" />
+  <project name="hisi-oss/android_device_hisi_sepolicy"
+           path="device/hisi/sepolicy"
+           remote="github" revision="lineage-20" />
+  <project name="hisi-oss/proprietary_vendor_huawei_bln"
+           path="vendor/huawei/bln"
+           remote="github" revision="lineage-20" />
+  <project name="hisi-oss/android_hardware_hisi"
+           path="hardware/hisi"
+           remote="github" revision="lineage-20" />
+  <project name="hisi-oss/android_hardware_huawei"
+           path="hardware/huawei"
+           remote="github" revision="lineage-20" />
+</manifest>

@@ -1,0 +1,8 @@
+--- a/system/vold/vold.rc
++++ b/system/vold/vold.rc
+@@ -6,4 +6,4 @@
+     task_profiles ProcessCapacityHigh
+     shutdown critical
+     group root reserved_disk
+-    reboot_on_failure reboot,vold-failed
++    # BLN: reboot_on_failure removed to prevent auto-reboot loops.

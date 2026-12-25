@@ -199,3 +199,15 @@
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+========================================================================
+----------------------------
+Component-specific licenses:
+- tools/hwcam_patch/ (kernel module source & build script): GNU General Public License v2.0
+  (the module declares MODULE_LICENSE("GPL"); it links against the Linux kernel).
+- Kernel binary shipped in the ROM is compiled from UNMODIFIED sources at:
+  https://github.com/hisi-oss/android_kernel_huawei_hi6250-8
+  commit 65e545cbaa11d132e243287b150146bc2a51c45e (GPL-2.0).
+- Device tree base files originate from hisi-oss/android_device_huawei_bln (Apache-2.0).
+- Proprietary Huawei blobs are NOT redistributed in this repository's patches; they are pulled
+  by repo from hisi-oss/proprietary_vendor_huawei_bln. Their copyright belongs to Huawei.

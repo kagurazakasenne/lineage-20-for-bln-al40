@@ -1,0 +1,159 @@
+#!/sbin/sh
+# BLN-AL40 LineageOS 20 flash installer for TWRP (based on BLN TWRP 3.2.1)
+#
+# Writes ONLY:
+#   kernel, ramdisk, system, vendor (images from this zip)
+# Formats ONLY:
+#   reserved2 (used as /metadata, ext4), userdata (/data, ext4), cache (ext4)
+# Never touches:
+#   recovery_ramdisk, recovery_vendor (TWRP), odm, oeminfo, modemnvm*, cust, etc.
+
+set -e
+export PATH="/sbin:/system/bin:/system/sbin:$PATH"
+
+ZIPFILE="$3"
+[ -f "$ZIPFILE" ] || ZIPFILE="/tmp/update.zip"
+FD="$2"
+
+ui_print() {
+    if [ -n "$FD" ]; then
+        echo "ui_print $1" >&$FD 2>/dev/null || true
+        echo "ui_print" >&$FD 2>/dev/null || true
+    else
+        echo "$1"
+    fi
+}
+
+# Locate by-name directory
+if [ -d /dev/block/platform/hi_mci.0/by-name ]; then
+    BY=/dev/block/platform/hi_mci.0/by-name
+elif [ -d /dev/block/by-name ]; then
+    BY=/dev/block/by-name
+else
+    ui_print "ERROR: cannot find /dev/block/.../by-name partition map. Is this BLN-AL40?"
+    exit 1
+fi
+
+ui_print "Using partition map: $BY"
+ui_print "Model reported by recovery: $(getprop ro.product.model 2>/dev/null)"
+
+# Sanity check: these partitions must exist before ANY write
+for p in kernel ramdisk system vendor userdata reserved2; do
+    if [ ! -e "$BY/$p" ]; then
+        ui_print "ERROR: partition $p not found under $BY. Aborting before any write."
+        exit 1
+    fi
+done
+
+# Locate unzip (busybox applet, supports -p and validates ZIP CRC32)
+UNZIP=""
+if [ -x /sbin/unzip ]; then
+    UNZIP="/sbin/unzip"
+elif command -v unzip >/dev/null 2>&1; then
+    UNZIP="unzip"
+fi
+if [ -z "$UNZIP" ]; then
+    ui_print "ERROR: unzip not found in recovery."
+    exit 1
+fi
+
+# Locate gzip -dc (in TWRP /sbin/gzip is pigz, which supports -dc)
+GZIPBIN=""
+for g in /sbin/gzip /bin/gzip gzip /sbin/pigz; do
+    if [ -x "$g" ] || command -v "$g" >/dev/null 2>&1; then
+        GZIPBIN="$g"
+        break
+    fi
+done
+if [ -z "$GZIPBIN" ]; then
+    ui_print "ERROR: gzip not found in recovery."
+    exit 1
+fi
+
+FC=""
+for f in /file_contexts /etc/selinux/plat_file_contexts /plat_file_contexts; do
+    if [ -f "$f" ]; then FC="$f"; break; fi
+done
+
+mkfs_ext4() {
+    NODE="$1"; LABEL="$2"; AMNT="$3"
+    if [ -x /sbin/make_ext4fs ]; then
+        if [ -n "$FC" ]; then
+            if /sbin/make_ext4fs -L "$LABEL" -a "$AMNT" -S "$FC" "$NODE" >/dev/null 2>&1; then
+                return 0
+            fi
+        fi
+        /sbin/make_ext4fs -L "$LABEL" "$NODE" >/dev/null 2>&1 || {
+            ui_print "ERROR: make_ext4fs failed on $LABEL"
+            exit 1
+        }
+    elif command -v mke2fs >/dev/null 2>&1; then
+        mke2fs -F -t ext4 -b 4096 -L "$LABEL" "$NODE" >/dev/null 2>&1 || {
+            ui_print "ERROR: mke2fs failed on $LABEL"
+            exit 1
+        }
+        if [ -n "$FC" ] && command -v restorecon >/dev/null 2>&1; then
+            : # labels will be restored on first boot
+        fi
+    else
+        ui_print "ERROR: no ext4 formatter (make_ext4fs / mke2fs) found!"
+        exit 1
+    fi
+}
+
+TMPD=/tmp/bln_flash_tmp
+rm -rf "$TMPD"
+mkdir -p "$TMPD"
+
+# Stream images directly from zip to partition (no multi-GB temp files on RAM-backed /tmp).
+# Pipeline exit status checks dd; stderr files catch unzip (CRC) and gzip errors.
+flash_gz() {
+    NAME="$1"; PART="$2"
+    ENTRY="images/$NAME.img.gz"
+    ui_print "Flashing $PART ($ENTRY) ..."
+    : > "$TMPD/unzip.err"
+    : > "$TMPD/gz.err"
+    : > "$TMPD/dd.err"
+    if ! "$UNZIP" -p "$ZIPFILE" "$ENTRY" 2>"$TMPD/unzip.err" | "$GZIPBIN" -dc 2>"$TMPD/gz.err" | dd of="$BY/$PART" bs=4M conv=fsync 2>"$TMPD/dd.err"; then
+        ui_print "ERROR: dd failed while writing $PART"
+        cat "$TMPD/dd.err"
+        exit 1
+    fi
+    if [ -s "$TMPD/unzip.err" ]; then
+        ui_print "ERROR: unzip reported an error (CRC/read) for $ENTRY"
+        cat "$TMPD/unzip.err"
+        exit 1
+    fi
+    if [ -s "$TMPD/gz.err" ]; then
+        ui_print "ERROR: gzip decompression error for $ENTRY"
+        cat "$TMPD/gz.err"
+        exit 1
+    fi
+    sync
+    ui_print "Done $PART"
+}
+
+ui_print "WARNING: flashing BLN-AL40 custom ROM. Do NOT interrupt."
+flash_gz kernel kernel
+flash_gz ramdisk ramdisk
+flash_gz system system
+flash_gz vendor vendor
+
+rm -rf "$TMPD"
+sync
+
+ui_print "Formatting metadata (reserved2) and userdata (data, ext4) ..."
+mkfs_ext4 "$BY/reserved2" metadata metadata
+mkfs_ext4 "$BY/userdata" data data
+if [ -e "$BY/cache" ]; then
+    mkfs_ext4 "$BY/cache" cache cache || true
+fi
+sync
+
+ui_print "=============================================="
+ui_print "Flash finished."
+ui_print "Now select Reboot -> System (do NOT install any TWRP app prompt)."
+ui_print "First boot can take 10-20 minutes. After boot, mobile data"
+ui_print "will come up automatically after about 2.5-3 minutes."
+ui_print "=============================================="
+exit 0

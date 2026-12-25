@@ -1,0 +1,21 @@
+diff --git a/src/com/android/providers/telephony/TelephonyProvider.java b/src/com/android/providers/telephony/TelephonyProvider.java
+index 3fc56ce..adad6fe 100644
+--- a/src/com/android/providers/telephony/TelephonyProvider.java
++++ b/src/com/android/providers/telephony/TelephonyProvider.java
+@@ -4836,6 +4836,16 @@ public class TelephonyProvider extends ContentProvider
+                 break;
+ 
+             default: {
++                // BLN: siminfo URIs with a non-positive subId (e.g. -1) do not match
++                // sURIMatcher and used to throw here. SubscriptionController.setMccMnc()
++                // calls this during early boot with subId = -1, which crashed
++                // com.android.phone in an endless loop. Ignore such updates instead.
++                if (url != null && url.getPathSegments().size() == 2
++                        && "siminfo".equals(url.getPathSegments().get(0))) {
++                    loge("BLN: ignoring siminfo update with invalid subId: " + url);
++                    count = 0;
++                    break;
++                }
+                 throw new UnsupportedOperationException("Cannot update that URL: " + url);
+             }
+         }

@@ -1,0 +1,30 @@
+# BLN: 基带 CP 崩溃规避 —— 开机自动"先飞行模式、后放开射频"
+#
+# 根因：本机基带固件在开机后 0~64 秒窗口内如果已经入网，会触发
+#       "modem ccore enter system error"，PS 域整体挂死，数据面零流量。
+#       这是闭源基带固件的 bug，ROM 层改不了，只能绕开。
+#
+# 做法：开机尽早进飞行模式（射频不上电）→ 过 80 秒再放开。
+#
+# 卸载：删除本文件 + /system/bin/bln_radio_arm.sh + /system/bin/bln_radio_release.sh，然后重启。
+
+service bln_radio_arm /system/bin/sh /system/bin/bln_radio_arm.sh
+    class core
+    user root
+    group root system inet net_admin net_raw
+    oneshot
+    disabled
+
+service bln_radio_release /system/bin/sh /system/bin/bln_radio_release.sh
+    class core
+    user root
+    group root system inet net_admin net_raw
+    oneshot
+    disabled
+
+# zygote 一起来就布防，赶在 com.android.phone 给射频上电之前
+on property:init.svc.zygote=running
+    start bln_radio_arm
+
+on property:sys.boot_completed=1
+    start bln_radio_release
