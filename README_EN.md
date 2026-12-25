@@ -264,6 +264,8 @@ Success looks like `REL done ... ip=10.x.x.x http=200` (or `http=204`).
 |---|---|
 | ![boot](screenshots/boot_no_error_dialog.png) | ![lockscreen](screenshots/lockscreen_clean.png) |
 
+Note: the first screenshot (taken when verifying the VINTF dialog fix) still shows the two Trust cards — this proves they do appear on a fresh install (see Bug 5). The second one is after disabling them once via long-press.
+
 ---
 
 ## 9. Source Code and Building from Source

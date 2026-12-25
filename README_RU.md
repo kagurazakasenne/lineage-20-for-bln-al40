@@ -263,6 +263,8 @@ adb shell cat /data/local/tmp/bln_radio.log
 |---|---|
 | ![boot](screenshots/boot_no_error_dialog.png) | ![lockscreen](screenshots/lockscreen_clean.png) |
 
+Примечание: на первом снимке (сделанном при проверке исправления окна ошибки VINTF) два уведомления Trust ещё видны — это как раз иллюстрирует баг №5 при чистой установке. На втором снимке они уже скрыты долгим нажатием.
+
 ---
 
 ## 9. Исходный код и самостоятельная сборка
